@@ -1,0 +1,94 @@
+name: CI Quality Checks
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  code-quality:
+    name: PHP ${{ matrix.php-version }} Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.3', '8.4', '8.5']
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: pcov
+          tools: cs2pr
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache dependencies
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPCS Style Check
+        run: ./vendor/bin/phpcs --report=checkstyle | cs2pr
+
+      - name: Run PHPStan Analysis
+        run: ./vendor/bin/phpstan analyse --error-format=github
+
+      - name: Run PHPUnit Test Suite
+        run: |
+          mkdir -p build/phpunit build/coverage
+          ./vendor/bin/phpunit -c phpunit.coverage.xml.dist --coverage-text
+
+      - name: Enforce Code Coverage Threshold
+        run: |
+          composer global require rregeer/phpunit-coverage-check
+          php /home/runner/.composer/vendor/rregeer/phpunit-coverage-check/bin/coverage-check build/coverage/clover.xml 40
+
+      - name: Publish Test Summary
+        uses: test-summary/action@v2
+        with:
+          paths: 'build/phpunit/phpunit-report.xml'
+        if: always()
+
+      - name: Annotate Test Failures
+        uses: mikepenz/action-junit-report@v6
+        if: always()
+        with:
+          report_paths: 'build/phpunit/phpunit-report.xml'
+
+      - name: Archive Test Results
+        uses: actions/upload-artifact@v7
+        if: always() # Run even if tests fail
+        with:
+          name: phpunit-test-report
+          path: build/phpunit/phpunit-report.xml
+
+      - name: Archive Coverage Report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phpunit-clover-coverage
+          path: build/coverage/clover.xml

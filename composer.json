@@ -1,0 +1,33 @@
+{
+    "name": "aetah/webfinger",
+    "description": "Generic PHP library implementing WebFinger (RFC 7033) URL building, fetch orchestration, and JRD parsing helpers",
+    "type": "library",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "php": "^8.3",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.1",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Aetah\\WebFinger\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Aetah\\WebFinger\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "analyse": "phpstan analyse",
+        "test": "phpunit",
+        "test:coverage": "phpunit -c phpunit.coverage.xml.dist --coverage-text",
+        "lint": "phpcs --runtime-set ignore_warnings_on_exit 1",
+        "lint:fix": "phpcbf --runtime-set ignore_warnings_on_exit 1",
+        "clean": "rm -rf build .phpunit.result.cache"
+    }
+}

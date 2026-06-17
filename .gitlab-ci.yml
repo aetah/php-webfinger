@@ -1,0 +1,87 @@
+stages:
+  - validate
+  - quality
+  - test
+  - coverage
+
+variables:
+  COMPOSER_ALLOW_SUPERUSER: "1"
+  COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
+
+default:
+  image: "php:${PHP_VERSION}-cli"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .composer-cache/
+      - vendor/
+  before_script:
+    - apt-get update -yqq
+    - apt-get install -yqq git unzip curl
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --prefer-dist --no-progress --no-interaction
+
+.php-matrix:
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.3", "8.4", "8.5"]
+
+composer:validate:
+  stage: validate
+  extends:
+    - .php-matrix
+  script:
+    - composer validate --strict
+
+phpcs:
+  stage: quality
+  extends:
+    - .php-matrix
+  script:
+    - ./vendor/bin/phpcs
+
+phpstan:
+  stage: quality
+  extends:
+    - .php-matrix
+  script:
+    - ./vendor/bin/phpstan analyse
+
+phpunit:
+  stage: test
+  extends:
+    - .php-matrix
+  script:
+    - mkdir -p build/phpunit && ./vendor/bin/phpunit -c phpunit.xml.dist --log-junit build/phpunit/phpunit-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: build/phpunit/phpunit-report.xml
+    paths:
+      - build/phpunit/phpunit-report.xml
+
+coverage:
+  stage: coverage
+  extends:
+    - .php-matrix
+  variables:
+    COMPOSER_HOME: "/tmp/composer"
+  before_script:
+    - apt-get update -yqq
+    - apt-get install -yqq git unzip curl $PHPIZE_DEPS
+    - pecl install pcov
+    - docker-php-ext-enable pcov
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --prefer-dist --no-progress --no-interaction
+    - composer global require rregeer/phpunit-coverage-check
+  script:
+    - mkdir -p build/phpunit build/coverage && ./vendor/bin/phpunit -c phpunit.xml.dist --coverage-filter src --coverage-clover build/coverage/clover.xml --coverage-text --log-junit build/phpunit/phpunit-report.xml
+    - php "$COMPOSER_HOME/vendor/rregeer/phpunit-coverage-check/bin/coverage-check" build/coverage/clover.xml 40
+  coverage: '/Lines:\s+(\d+\.\d+)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: build/phpunit/phpunit-report.xml
+    paths:
+      - build/phpunit/phpunit-report.xml
+      - build/coverage/clover.xml
