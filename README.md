@@ -1,3 +1,11 @@
+# Read-Only Split Notice
+
+This repository is a read-only split of [`aetah/php-openid-toolkit`](https://github.com/aetah/php-openid-toolkit).
+
+- Development happens in the monorepo.
+- Feature PRs and issues should be opened against `aetah/php-openid-toolkit`.
+- This split repository is published from the monorepo and should not be treated as the source of truth.
+
 # WebFinger
 
 Production-focused PHP library for WebFinger (RFC 7033) request URL generation,
