@@ -103,3 +103,6 @@ composer lint
 ```bash
 composer lint:fix
 ```
+## License
+
+Licensed under `AGPL-3.0-or-later`. See `LICENSE` for details.
