@@ -4,8 +4,9 @@
     "type": "library",
     "license": "AGPL-3.0-or-later",
     "require": {
-        "php": "^8.3",
-        "ext-json": "*"
+        "php": "^8.1",
+        "ext-json": "*",
+        "aetah/jrd": "^0.3"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",
@@ -15,7 +16,11 @@
     "autoload": {
         "psr-4": {
             "Aetah\\WebFinger\\": "src/"
-        }
+        },
+        "files": [
+            "src/Model/Link.php",
+            "src/Model/ResourceDescriptor.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -29,5 +34,17 @@
         "lint": "phpcs --runtime-set ignore_warnings_on_exit 1",
         "lint:fix": "phpcbf --runtime-set ignore_warnings_on_exit 1",
         "clean": "rm -rf build .phpunit.result.cache"
-    }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../jrd*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "aetah/jrd": "0.3.0"
+                }
+            }
+        }
+    ]
 }

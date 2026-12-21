@@ -15,7 +15,7 @@ HTTP query orchestration, and JRD parsing.
 
 - RFC 7033 compatible `/.well-known/webfinger` URL generation.
 - Host extraction for `acct:` resources and URI-based resources.
-- Strict, typed JRD parsing (`subject`, `aliases`, `properties`, `links`).
+- Typed JRD parsing through the shared aetah/jrd library.
 - HTTP transport abstraction for host application integration.
 - Typed models for robust third-party use.
 
@@ -40,6 +40,19 @@ $client = new StreamHttpClient();
 $url = $webFinger->buildQueryUrl('acct:alice@example.com');
 $descriptor = $webFinger->query('acct:alice@example.com', $client);
 ```
+
+## Upgrading from issuer-only discovery
+
+Queries now return all available relations unless you request a filter.
+To keep the previous OpenID Connect behavior, pass
+`[WebFinger::ISSUER_REL]` as the third argument to `query()` or the
+second argument to `buildQueryUrl()`. Multiple filters use repeated
+`rel` parameters as specified in RFC 7033 section 4.3.
+
+The old Link and ResourceDescriptor class names remain aliases for the
+shared JRD models. Handle missing subjects and links without a target
+before using these values. The runtime requires PHP 8.1 or later and
+the development tools require PHP 8.3 or later.
 
 ## RFC
 

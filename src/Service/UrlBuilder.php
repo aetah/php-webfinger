@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Aetah\WebFinger\Service;
 
-use Aetah\WebFinger\WebFinger;
-
 final class UrlBuilder
 {
     public function __construct(
@@ -19,19 +17,14 @@ final class UrlBuilder
     public function build(string $resource, array $rels = []): string
     {
         $host = $this->resourceHostExtractor->extract($resource);
-        $query = ['resource' => trim($resource)];
-
-        $rels = array_values(array_filter($rels, static fn (string $rel): bool => $rel !== ''));
-        if ($rels === []) {
-            $query['rel'] = WebFinger::DEFAULT_REL;
-        } else {
-            $query['rel'] = $rels;
+        $query = 'resource=' . rawurlencode(trim($resource));
+        // RFC 7033 section 4.3 uses repeated keys, not PHP array notation.
+        foreach ($rels as $rel) {
+            if ($rel !== '') {
+                $query .= '&rel=' . rawurlencode($rel);
+            }
         }
 
-        return sprintf(
-            'https://%s/.well-known/webfinger?%s',
-            $host,
-            http_build_query($query, arg_separator: '&', encoding_type: PHP_QUERY_RFC3986)
-        );
+        return sprintf('https://%s/.well-known/webfinger?%s', $host, $query);
     }
 }

@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Aetah\WebFinger;
 
+use Aetah\Jrd\Model\ResourceDescriptor;
 use Aetah\WebFinger\Contract\HttpClientInterface;
 use Aetah\WebFinger\Exception\WebFingerException;
-use Aetah\WebFinger\Model\ResourceDescriptor;
 use Aetah\WebFinger\Service\JrdParser;
 use Aetah\WebFinger\Service\ResourceHostExtractor;
 use Aetah\WebFinger\Service\UrlBuilder;
 
 final class WebFinger
 {
-    public const DEFAULT_REL = 'http://openid.net/specs/connect/1.0/issuer';
+    public const ISSUER_REL = 'http://openid.net/specs/connect/1.0/issuer';
+
+    /** @deprecated Pass ISSUER_REL explicitly for OpenID Connect discovery. */
+    public const DEFAULT_REL = self::ISSUER_REL;
 
     private readonly UrlBuilder $urlBuilder;
     private readonly JrdParser $jrdParser;

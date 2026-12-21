@@ -31,19 +31,25 @@ final class JrdParserTest extends TestCase
         self::assertSame('https://issuer.example', $descriptor->links[0]->href);
     }
 
-    public function testRejectsDescriptorWithoutSubject(): void
+    public function testParsesMissingSubjectAndRelationOnlyLink(): void
     {
-        $this->expectException(InvalidResourceDescriptor::class);
-        (new JrdParser())->parse(['links' => []]);
+        $descriptor = (new JrdParser())->parseJson('{"links":[{"rel":"self"}],"extension":true}');
+        self::assertNull($descriptor->subject);
+        self::assertSame('self', $descriptor->links[0]->rel);
+        self::assertNull($descriptor->links[0]->href);
+        self::assertNull($descriptor->links[0]->template);
     }
 
-    public function testRejectsInvalidLinkWithoutHrefOrTemplate(): void
+    public function testRejectsEmptySubject(): void
     {
         $this->expectException(InvalidResourceDescriptor::class);
-        (new JrdParser())->parse([
-            'subject' => 'acct:alice@example.com',
-            'links' => [['rel' => 'self']],
-        ]);
+        (new JrdParser())->parse(['subject' => '']);
+    }
+
+    public function testRejectsNullSubject(): void
+    {
+        $this->expectException(InvalidResourceDescriptor::class);
+        (new JrdParser())->parse(['subject' => null]);
     }
 
     public function testRejectsPropertiesWhenPresentAsNonObject(): void
